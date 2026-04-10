@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-content">
+        <h1>Advanced Disease Prediction</h1>
+        <p>Using cutting-edge Machine Learning models to predict Diabetes, Heart Disease, and Parkinson's with high accuracy.</p>
+        <div class="hero-buttons">
+            <a href="#features" class="btn-primary btn-large">Get Started</a>
+            <a href="{{ url_for('dashboard') }}" class="btn-secondary btn-large">Dashboard</a>
+        </div>
+    </div>
+    <div class="hero-image">
+        <i class="fas fa-stethoscope fa-5x"></i>
+    </div>
+</section>
+
+<section id="features" class="features">
+    <div class="container">
+        <h2>Our Prediction Tools</h2>
+        <div class="cards-grid">
+            <div class="card diabetes">
+                <i class="fas fa-pills fa-3x"></i>
+                <h3>Diabetes Prediction</h3>
+                <p>80.52% Accuracy</p>
+                <a href="{{ url_for('diabetes') }}" class="btn-primary">Predict Now</a>
+            </div>
+            <div class="card heart">
+                <i class="fas fa-heart fa-3x"></i>
+                <h3>Heart Disease</h3>
+                <p>75.32% Accuracy</p>
+                <a href="{{ url_for('heart') }}" class="btn-primary">Predict Now</a>
+            </div>
+            <div class="card parkinsons">
+                <i class="fas fa-brain fa-3x"></i>
+                <h3>Parkinson's Disease</h3>
+                <p>89.74% Accuracy</p>
+                <a href="{{ url_for('parkinsons') }}" class="btn-primary">Predict Now</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="prediction-container">
+    <div class="prediction-card">
+        <h1><i class="fas fa-pills"></i> Diabetes Prediction</h1>
+        <p>Enter your details for accurate prediction (80.52% accuracy)</p>
+<form method="post">
+    <label for="Pregnancies">Number of Pregnancies</label>
+    <input type="number" step="any" name="Pregnancies" id="Pregnancies" required>
+
+    <label for="Glucose">Glucose Level</label>
+    <input type="number" step="any" name="Glucose" id="Glucose" required>
+
+    <label for="BloodPressure">Blood Pressure value</label>
+    <input type="number" step="any" name="BloodPressure" id="BloodPressure" required>
+
+    <label for="SkinThickness">Skin Thickness value</label>
+    <input type="number" step="any" name="SkinThickness" id="SkinThickness" required>
+
+    <label for="Insulin">Insulin Level</label>
+    <input type="number" step="any" name="Insulin" id="Insulin" required>
+
+    <label for="BMI">BMI value</label>
+    <input type="number" step="any" name="BMI" id="BMI" required>
+
+    <label for="DiabetesPedigreeFunction">Diabetes Pedigree Function value</label>
+    <input type="number" step="any" name="DiabetesPedigreeFunction" id="DiabetesPedigreeFunction" required>
+
+    <label for="Age">Age of the Person</label>
+    <input type="number" step="any" name="Age" id="Age" required>
+
+    <button type="submit">Diabetes Test Result</button>
+</form>
+
+{% if diagnosis %}
+<div class="result">{{ diagnosis }}</div>
+{% endif %}
+{% endblock %}

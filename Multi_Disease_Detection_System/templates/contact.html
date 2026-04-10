@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="contact-container">
+    <h1>Contact Us</h1>
+    <div class="contact-grid">
+        <div class="contact-info">
+            <h3>Get In Touch</h3>
+            <p><i class="fas fa-phone"></i> +1 234 567 8900</p>
+            <p><i class="fas fa-envelope"></i> info@medipredict.com</p>
+            <p><i class="fas fa-map-marker-alt"></i> 123 Medical St, Health City</p>
+        </div>
+        <form method="POST" action="{{ url_for('contact') }}" class="contact-form">
+            <div class="input-group">
+                <i class="fas fa-user"></i>
+                <input type="text" name="name" placeholder="Your Name" required>
+            </div>
+            <div class="input-group">
+                <i class="fas fa-envelope"></i>
+                <input type="email" name="email" placeholder="Your Email" required>
+            </div>
+            <div class="input-group full">
+                <i class="fas fa-message"></i>
+                <textarea name="message" placeholder="Your Message" rows="5" required></textarea>
+            </div>
+            <button type="submit" class="btn-primary">Send Message</button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+

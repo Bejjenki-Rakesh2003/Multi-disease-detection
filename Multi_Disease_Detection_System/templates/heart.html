@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="prediction-container">
+    <div class="prediction-card">
+        <h1><i class="fas fa-heart"></i> Heart Disease Prediction</h1>
+        <p>Enter your cardiac details for accurate assessment (75.32% accuracy)</p>
+<form method="post">
+    <label for="age">Age</label>
+    <input type="number" step="any" name="age" id="age" required>
+
+    <label for="sex">Sex</label>
+    <input type="number" step="any" name="sex" id="sex" required>
+
+    <label for="cp">Chest Pain types</label>
+    <input type="number" step="any" name="cp" id="cp" required>
+
+    <label for="trestbps">Resting Blood Pressure</label>
+    <input type="number" step="any" name="trestbps" id="trestbps" required>
+
+    <label for="chol">Serum Cholestoral in mg/dl</label>
+    <input type="number" step="any" name="chol" id="chol" required>
+
+    <label for="fbs">Fasting Blood Sugar > 120 mg/dl</label>
+    <input type="number" step="any" name="fbs" id="fbs" required>
+
+    <label for="restecg">Resting Electrocardiographic results</label>
+    <input type="number" step="any" name="restecg" id="restecg" required>
+
+    <label for="thalach">Maximum Heart Rate achieved</label>
+    <input type="number" step="any" name="thalach" id="thalach" required>
+
+    <label for="exang">Exercise Induced Angina</label>
+    <input type="number" step="any" name="exang" id="exang" required>
+
+    <label for="oldpeak">ST depression induced by exercise</label>
+    <input type="number" step="any" name="oldpeak" id="oldpeak" required>
+
+    <label for="slope">Slope of the peak exercise ST segment</label>
+    <input type="number" step="any" name="slope" id="slope" required>
+
+    <label for="ca">Major vessels colored by flourosopy</label>
+    <input type="number" step="any" name="ca" id="ca" required>
+
+    <label for="thal">thal: 0 = normal; 1 = fixed defect; 2 = reversable defect</label>
+    <input type="number" step="any" name="thal" id="thal" required>
+
+    <button type="submit">Heart Disease Test Result</button>
+</form>
+
+{% if diagnosis %}
+<div class="result">{{ diagnosis }}</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-container">
+    <h1>Welcome back, {{ session.username }}!</h1>
+    <div class="stats-grid">
+        <div class="stat-card diabetes">
+            <i class="fas fa-pills"></i>
+            <h3>Diabetes</h3>
+            <p>Loading...</p>
+        </div>
+        <div class="stat-card heart">
+            <i class="fas fa-heart"></i>
+            <h3>Heart Disease</h3>
+            <p>Loading...</p>
+        </div>
+        <div class="stat-card parkinsons">
+            <i class="fas fa-brain"></i>
+            <h3>Parkinson's</h3>
+            <p>Loading...</p>
+        </div>
+    </div>
+    <div class="recent-section">
+        <h2>Recent Predictions <small>(Last 10)</small></h2>
+        <table class="recent-table">
+            <thead>
+                <tr>
+                    <th>Disease</th>
+                    <th>Date</th>
+                    <th>Probability</th>
+                    <th>Result</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td colspan="4">Loading...</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <div class="chart-section">
+        <h2>Risk Distribution</h2>
+        <canvas id="riskChart" width="400" height="200"></canvas>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+{% endblock %}
+

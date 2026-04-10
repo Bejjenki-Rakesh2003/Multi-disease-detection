@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="prediction-container">
+    <div class="prediction-card">
+        <h1><i class="fas fa-brain"></i> Parkinson's Disease Prediction</h1>
+        <p>Enter voice analysis features (89.74% accuracy)</p>
+<form method="post">
+    <label for="fo">MDVP:Fo(Hz)</label>
+    <input type="number" step="any" name="fo" id="fo" required>
+
+    <label for="fhi">MDVP:Fhi(Hz)</label>
+    <input type="number" step="any" name="fhi" id="fhi" required>
+
+    <label for="flo">MDVP:Flo(Hz)</label>
+    <input type="number" step="any" name="flo" id="flo" required>
+
+    <label for="Jitter_percent">MDVP:Jitter(%)</label>
+    <input type="number" step="any" name="Jitter_percent" id="Jitter_percent" required>
+
+    <label for="Jitter_Abs">MDVP:Jitter(Abs)</label>
+    <input type="number" step="any" name="Jitter_Abs" id="Jitter_Abs" required>
+
+    <label for="RAP">MDVP:RAP</label>
+    <input type="number" step="any" name="RAP" id="RAP" required>
+
+    <label for="PPQ">MDVP:PPQ</label>
+    <input type="number" step="any" name="PPQ" id="PPQ" required>
+
+    <label for="DDP">Jitter:DDP</label>
+    <input type="number" step="any" name="DDP" id="DDP" required>
+
+    <label for="Shimmer">MDVP:Shimmer</label>
+    <input type="number" step="any" name="Shimmer" id="Shimmer" required>
+
+    <label for="Shimmer_dB">MDVP:Shimmer(dB)</label>
+    <input type="number" step="any" name="Shimmer_dB" id="Shimmer_dB" required>
+
+    <label for="APQ3">Shimmer:APQ3</label>
+    <input type="number" step="any" name="APQ3" id="APQ3" required>
+
+    <label for="APQ5">Shimmer:APQ5</label>
+    <input type="number" step="any" name="APQ5" id="APQ5" required>
+
+    <label for="APQ">MDVP:APQ</label>
+    <input type="number" step="any" name="APQ" id="APQ" required>
+
+    <label for="DDA">Shimmer:DDA</label>
+    <input type="number" step="any" name="DDA" id="DDA" required>
+
+    <label for="NHR">NHR</label>
+    <input type="number" step="any" name="NHR" id="NHR" required>
+
+    <label for="HNR">HNR</label>
+    <input type="number" step="any" name="HNR" id="HNR" required>
+
+    <label for="RPDE">RPDE</label>
+    <input type="number" step="any" name="RPDE" id="RPDE" required>
+
+    <label for="DFA">DFA</label>
+    <input type="number" step="any" name="DFA" id="DFA" required>
+
+    <label for="spread1">spread1</label>
+    <input type="number" step="any" name="spread1" id="spread1" required>
+
+    <label for="spread2">spread2</label>
+    <input type="number" step="any" name="spread2" id="spread2" required>
+
+    <label for="D2">D2</label>
+    <input type="number" step="any" name="D2" id="D2" required>
+
+    <label for="PPE">PPE</label>
+    <input type="number" step="any" name="PPE" id="PPE" required>
+
+    <button type="submit">Parkinson's Test Result</button>
+</form>
+
+{% if diagnosis %}
+<div class="result">{{ diagnosis }}</div>
+{% endif %}
+{% endblock %}
