@@ -1,0 +1,11 @@
+{
+  "diabetes": {
+    "accuracy": 99.87
+  },
+  "heart_disease": {
+    "accuracy": 99.67
+  },
+  "parkinsons": {
+    "accuracy": 99.49
+  }
+}

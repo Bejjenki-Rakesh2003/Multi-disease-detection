@@ -5,7 +5,16 @@
     <div class="prediction-card">
         <h1><i class="fas fa-heart"></i> Heart Disease Prediction</h1>
         <p>Enter your cardiac details for accurate assessment</p>
-<form method="post">
+        <div class="prediction-actions">
+            <button type="button" class="btn-secondary btn-clear-form">Clear Fields</button>
+        </div>
+        <div class="prediction-result-slot">
+        {% if diagnosis %}
+        {% set risk_class = 'high-risk' if 'high risk' in diagnosis.lower() else 'low-risk' %}
+        <div class="result result-live {{ risk_class }}" data-auto-toast="true" data-message="{{ diagnosis }}" data-type="{{ risk_class }}">{{ diagnosis }}</div>
+        {% endif %}
+        </div>
+<form method="post" class="predict-form" data-disease="heart_disease">
     <h3 style="grid-column: 1 / -1; text-align: center; color: #dc3545; margin-bottom: 20px;">Cardiac Profile &amp; Test Results</h3>
     
     <div class="form-grid">
@@ -77,9 +86,4 @@
     
     <button type="submit" style="background: linear-gradient(135deg, #dc3545, #c82333);">Assess Heart Disease Risk</button>
 </form>
-
-{% if diagnosis %}
-{% set risk_class = 'high-risk' if 'high risk' in diagnosis.lower() else 'low-risk' %}
-<div class="result {{ risk_class }}">{{ diagnosis }}</div>
-{% endif %}
 {% endblock %}

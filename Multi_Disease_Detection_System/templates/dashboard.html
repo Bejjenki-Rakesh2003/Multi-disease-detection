@@ -3,21 +3,25 @@
 {% block content %}
 <div class="dashboard-container">
     <h1>Welcome back, {{ session.username }}!</h1>
-    <div class="stats-grid">
-        <div class="stat-card diabetes">
-            <i class="fas fa-pills"></i>
-            <h3>Diabetes</h3>
-            <p>Loading...</p>
+    <p class="dashboard-intro">Choose an assessment module below or review your recent prediction history.</p>
+    <div class="cards-grid dashboard-actions">
+        <div class="card diabetes">
+            <i class="fas fa-pills fa-3x"></i>
+            <h3>Diabetes Prediction</h3>
+            <p>Open the clinical screening form.</p>
+            <a href="{{ url_for('diabetes') }}" class="btn-primary">Predict Now</a>
         </div>
-        <div class="stat-card heart">
-            <i class="fas fa-heart"></i>
+        <div class="card heart">
+            <i class="fas fa-heart fa-3x"></i>
             <h3>Heart Disease</h3>
-            <p>Loading...</p>
+            <p>Go to the cardiac risk assessment page.</p>
+            <a href="{{ url_for('heart') }}" class="btn-primary">Predict Now</a>
         </div>
-        <div class="stat-card parkinsons">
-            <i class="fas fa-brain"></i>
-            <h3>Parkinson's</h3>
-            <p>Loading...</p>
+        <div class="card parkinsons">
+            <i class="fas fa-brain fa-3x"></i>
+            <h3>Parkinson's Disease</h3>
+            <p>Open the voice analysis prediction form.</p>
+            <a href="{{ url_for('parkinsons') }}" class="btn-primary">Predict Now</a>
         </div>
     </div>
     <div class="recent-section">
@@ -27,8 +31,8 @@
                 <tr>
                     <th>Disease</th>
                     <th>Date</th>
-                    <th>Probability</th>
                     <th>Result</th>
+                    <th>Probability</th>
                 </tr>
             </thead>
             <tbody>
@@ -43,6 +47,5 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<script src="{{ url_for('static', filename='js/script.js') }}"></script>
 {% endblock %}
 

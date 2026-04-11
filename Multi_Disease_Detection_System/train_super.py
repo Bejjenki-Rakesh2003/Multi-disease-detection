@@ -22,7 +22,7 @@ import json
 import warnings
 warnings.filterwarnings('ignore')
 
-print("🚀 SUPER TRAINER: 99-100% TRAIN ACC FOR ALL DISEASES")
+print("SUPER TRAINER FOR ALL DISEASES")
 
 DISEASES = {
     'diabetes': {'csv': 'Dataset/diabetes.csv', 'target': 'Outcome', 'drop': []},

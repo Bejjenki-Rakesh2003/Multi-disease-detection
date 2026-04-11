@@ -5,7 +5,16 @@
     <div class="prediction-card">
         <h1><i class="fas fa-brain"></i> Parkinson's Disease Prediction</h1>
         <p>Enter voice analysis features</p>
-<form method="post">
+        <div class="prediction-actions">
+            <button type="button" class="btn-secondary btn-clear-form">Clear Fields</button>
+        </div>
+        <div class="prediction-result-slot">
+        {% if diagnosis %}
+        {% set risk_class = 'high-risk' if 'high risk' in diagnosis.lower() else 'low-risk' %}
+        <div class="result result-live {{ risk_class }}" data-auto-toast="true" data-message="{{ diagnosis }}" data-type="{{ risk_class }}">{{ diagnosis }}</div>
+        {% endif %}
+        </div>
+<form method="post" class="predict-form" data-disease="parkinsons">
     <h3 style="grid-column: 1 / -1; text-align: center; color: #6f42c1; margin-bottom: 20px;">Voice Analysis Features (MDVP &amp; Nonlinear Measures)</h3>
     
     <div class="form-grid">
@@ -122,9 +131,4 @@
     
     <button type="submit" style="background: linear-gradient(135deg, #6f42c1, #5a2d91);">Analyze Parkinson&#39;s Risk</button>
 </form>
-
-{% if diagnosis %}
-{% set risk_class = 'high-risk' if 'high risk' in diagnosis.lower() else 'low-risk' %}
-<div class="result {{ risk_class }}">{{ diagnosis }}</div>
-{% endif %}
 {% endblock %}

@@ -1,1 +1,10 @@
-["Pregnancies", "Glucose", "BloodPressure", "SkinThickness", "Insulin", "BMI", "DiabetesPedigreeFunction", "Age", "Glucose_BMI", "Age_Preg", "Risk", "Pregnancies_bin", "Glucose_bin", "BloodPressure_bin"]
+[
+  "Pregnancies",
+  "Glucose",
+  "BloodPressure",
+  "SkinThickness",
+  "Insulin",
+  "BMI",
+  "DiabetesPedigreeFunction",
+  "Age"
+]

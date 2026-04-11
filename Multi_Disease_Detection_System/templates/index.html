@@ -3,40 +3,105 @@
 {% block content %}
 <section class="hero">
     <div class="hero-content">
-        <h1>Advanced Disease Prediction</h1>
-        <p>Using cutting-edge Machine Learning models to predict Diabetes, Heart Disease, and Parkinson's with high accuracy.</p>
+        <div class="hero-badge">
+            <i class="fas fa-shield-heart"></i>
+            Clinical decision support for three major conditions
+        </div>
+        <h1>Structured Risk Assessment for Critical Conditions</h1>
+        <p>MediPredict provides a formal, clinician-friendly interface for evaluating diabetes, heart disease, and Parkinson’s risk using trained machine learning models and saved prediction history.</p>
         <div class="hero-buttons">
-            <a href="#features" class="btn-primary btn-large">Get Started</a>
-            <a href="{{ url_for('dashboard') }}" class="btn-secondary btn-large">Dashboard</a>
+            <a href="#features" class="btn-primary btn-large">View Assessments</a>
+            <a href="{{ url_for('dashboard') }}" class="btn-secondary btn-large">Open Dashboard</a>
+        </div>
+        <div class="hero-metrics">
+            <div>
+                <strong>3</strong>
+                <span>Risk modules</span>
+            </div>
+            <div>
+                <strong>1</strong>
+                <span>Unified dashboard</span>
+            </div>
+            <div>
+                <strong>100%</strong>
+                <span>Saved history per user</span>
+            </div>
         </div>
     </div>
-    <div class="hero-image">
-        <i class="fas fa-stethoscope fa-5x"></i>
+    <div class="hero-visual">
+        <div class="hero-image-card hero-image-main">
+            <img src="{{ url_for('static', filename='images/hero-medical.svg') }}" alt="Medical dashboard illustration">
+        </div>
+        <div class="hero-image-row">
+            <div class="hero-image-card">
+                <img src="{{ url_for('static', filename='images/heart-care.svg') }}" alt="Heart health illustration">
+            </div>
+            <div class="hero-image-card">
+                <img src="{{ url_for('static', filename='images/brain-care.svg') }}" alt="Brain health illustration">
+            </div>
+            <div class="hero-image-card">
+                <img src="{{ url_for('static', filename='images/diabetes-care.svg') }}" alt="Diabetes health illustration">
+            </div>
+        </div>
     </div>
 </section>
 
 <section id="features" class="features">
     <div class="container">
-        <h2>Our Prediction Tools</h2>
+        <div class="section-head">
+            <h2>Available Assessment Modules</h2>
+            <p>Each module is optimized for a focused clinical workflow with clean forms, instant results, and user history tracking.</p>
+        </div>
         <div class="cards-grid">
             <div class="card diabetes">
                 <i class="fas fa-pills fa-3x"></i>
                 <h3>Diabetes Prediction</h3>
-                <p>80.52% Accuracy</p>
-                <a href="{{ url_for('diabetes') }}" class="btn-primary">Predict Now</a>
+                <p>Multi-feature clinical model with saved inference history.</p>
+                <a href="{{ url_for('diabetes') if session.get('user_id') else url_for('login', source='predict') }}" class="btn-primary">Predict Now</a>
             </div>
             <div class="card heart">
                 <i class="fas fa-heart fa-3x"></i>
                 <h3>Heart Disease</h3>
-                <p>75.32% Accuracy</p>
-                <a href="{{ url_for('heart') }}" class="btn-primary">Predict Now</a>
+                <p>Structured cardiovascular risk review for patient screening.</p>
+                <a href="{{ url_for('heart') if session.get('user_id') else url_for('login', source='predict') }}" class="btn-primary">Predict Now</a>
             </div>
             <div class="card parkinsons">
                 <i class="fas fa-brain fa-3x"></i>
                 <h3>Parkinson's Disease</h3>
-                <p>89.74% Accuracy</p>
-                <a href="{{ url_for('parkinsons') }}" class="btn-primary">Predict Now</a>
+                <p>Voice-feature based neurological risk assessment.</p>
+                <a href="{{ url_for('parkinsons') if session.get('user_id') else url_for('login', source='predict') }}" class="btn-primary">Predict Now</a>
             </div>
+        </div>
+    </div>
+</section>
+
+<section class="visual-story">
+    <div class="container">
+        <div class="section-head">
+            <h2>Health Areas Covered</h2>
+        </div>
+        <div class="visual-grid">
+            <article class="visual-card">
+                <img src="{{ url_for('static', filename='images/heart-care.svg') }}" alt="Heart disease assessment visual">
+                <div>
+                    <h3>Heart Disease</h3>
+                    <p>Cardiovascular screening with structured patient factors and risk classification.</p>
+                </div>
+            </article>
+            <article class="visual-card">
+                <img src="{{ url_for('static', filename='images/diabetes-care.svg') }}" alt="Diabetes assessment visual">
+                <div>
+                    <h3>Diabetes</h3>
+                    <p>Clinical input evaluation for glucose, BMI, age, and other core indicators.</p>
+                </div>
+            </article>
+            <article class="visual-card">
+                <img src="{{ url_for('static', filename='images/brain-care.svg') }}" alt="Parkinson's assessment visual">
+                <div>
+                    <h3>Parkinson's Disease</h3>
+                    <p>Voice-feature based neurological screening powered by the saved model pipeline.</p>
+                </div>
+            </article>
         </div>
     </div>
 </section>

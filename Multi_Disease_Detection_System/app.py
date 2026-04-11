@@ -1,12 +1,10 @@
 from flask import Flask, render_template, request, jsonify, session, redirect, url_for, flash
-import numpy as np
-import pandas as pd
-import joblib
-import os
 import bcrypt
 import json
+import re
+
 from models import db, User, Prediction
-from utils.model_utils import load_disease_pipeline, preprocess_features, predict_disease
+from utils.model_utils import predict_disease
 
 app = Flask(__name__)
 app.secret_key = 'multi_disease_predictor_secret_key_2024_super'
@@ -18,32 +16,82 @@ db.init_app(app)
 with app.app_context():
     db.create_all()
 
-# Models loaded via utils/model_utils.py on-demand
 
 def get_user_id():
     return session.get('user_id')
 
-def get_or_create_user(username, email, password):
-    user = User.query.filter_by(username=username).first()
-    if not user:
-        hashed = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt())
-        user = User(username=username, email=email, password_hash=hashed.decode('utf-8'))
-        db.session.add(user)
-        db.session.commit()
-    return user.id
+
+def login_required_for_predictions():
+    if 'user_id' not in session:
+        flash('Please log in to access prediction pages.')
+        return redirect(url_for('login'))
+    return None
+
+
+def create_user(username, email, password):
+    if User.query.filter_by(email=email).first():
+        return None, 'User already exists with this email'
+
+    hashed = bcrypt.hashpw(password.encode('utf-8'), bcrypt.gensalt())
+    user = User(username=username, email=email, password_hash=hashed.decode('utf-8'))
+    db.session.add(user)
+    db.session.commit()
+    return user.id, None
+
+
+def is_valid_email(email):
+    return re.match(r'^[^@\s]+@[^@\s]+\.[^@\s]+$', email) is not None
+
+
+def is_strong_password(password):
+    return (
+        len(password) >= 8
+        and re.search(r'[A-Z]', password) is not None
+        and re.search(r'[a-z]', password) is not None
+        and re.search(r'\d', password) is not None
+        and re.search(r'[^A-Za-z0-9]', password) is not None
+    )
+
+
+def prediction_message(disease, prediction):
+    messages = {
+        'diabetes': ('High risk of Diabetes', 'Low risk of Diabetes'),
+        'heart_disease': ('High risk of Heart Disease', 'Low risk of Heart Disease'),
+        'parkinsons': ("High risk of Parkinson's Disease", "Low risk of Parkinson's Disease"),
+    }
+    high, low = messages[disease]
+    return high if prediction == 1 else low
+
+
+def save_prediction(user_id, disease, features, prediction, probability):
+    if not user_id:
+        return
+    pred = Prediction(
+        user_id=user_id,
+        disease=disease,
+        features=features,
+        prediction=prediction,
+        probability=probability,
+    )
+    db.session.add(pred)
+    db.session.commit()
+
 
 @app.route('/')
 def home():
     return render_template('index.html')
 
+
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if 'user_id' in session:
         return redirect(url_for('dashboard'))
+    if request.method == 'GET' and request.args.get('source') == 'predict':
+        flash('Please log in to access prediction pages.')
     if request.method == 'POST':
-        username = request.form['username']
+        email = request.form['email']
         password = request.form['password']
-        user = User.query.filter_by(username=username).first()
+        user = User.query.filter_by(email=email).first()
         if user and bcrypt.checkpw(password.encode('utf-8'), user.password_hash.encode('utf-8')):
             session['user_id'] = user.id
             session['username'] = user.username
@@ -51,6 +99,7 @@ def login():
             return redirect(url_for('dashboard'))
         flash('Invalid credentials')
     return render_template('login.html')
+
 
 @app.route('/register', methods=['GET', 'POST'])
 def register():
@@ -60,12 +109,31 @@ def register():
         username = request.form['username']
         email = request.form['email']
         password = request.form['password']
-        user_id = get_or_create_user(username, email, password)
+        confirm_password = request.form['confirm_password']
+
+        if not is_valid_email(email):
+            flash('Please enter a valid email address.')
+            return render_template('register.html')
+
+        if password != confirm_password:
+            flash('Passwords do not match')
+            return render_template('register.html')
+
+        if not is_strong_password(password):
+            flash('Password must contain at least 8 characters, one uppercase letter, one lowercase letter, one number, and one special character.')
+            return render_template('register.html')
+
+        user_id, error = create_user(username, email, password)
+        if error:
+            flash(error)
+            return render_template('register.html')
+
         session['user_id'] = user_id
         session['username'] = username
         flash('Registered and logged in!')
         return redirect(url_for('dashboard'))
     return render_template('register.html')
+
 
 @app.route('/dashboard')
 def dashboard():
@@ -73,36 +141,34 @@ def dashboard():
         return redirect(url_for('login'))
     return render_template('dashboard.html', username=session['username'])
 
+
 @app.route('/api/history')
 def api_history():
     user_id = get_user_id()
     if not user_id:
         return jsonify({'error': 'Unauthorized'}), 401
     limit = request.args.get('limit', 10, type=int)
-    preds = Prediction.query.filter_by(user_id=user_id)\
-        .order_by(Prediction.created_at.desc())\
-        .limit(limit).all()
+    preds = Prediction.query.filter_by(user_id=user_id).order_by(Prediction.created_at.desc()).limit(limit).all()
     return jsonify({'data': [p.to_dict() for p in preds]})
+
 
 @app.route('/api/metrics')
 def api_metrics():
-    metrics = {}
     try:
         with open('Models/metrics.json', 'r') as f:
-            metrics = json.load(f)
-    except:
-        # Fallback hardcoded until retrained
-        metrics = {
+            return jsonify(json.load(f))
+    except Exception:
+        return jsonify({
             'diabetes': {'accuracy': 80.52},
             'heart_disease': {'accuracy': 75.32},
-            'parkinsons': {'accuracy': 89.74}
-        }
-    return jsonify(metrics)
+            'parkinsons': {'accuracy': 89.74},
+        })
+
 
 @app.route('/retrain/<disease>')
 def retrain(disease):
-    # Placeholder for Phase 2
-    return jsonify({'status': 'Retraining endpoint ready. Run model scripts!'})
+    return jsonify({'status': f'Retraining endpoint ready for {disease}.'})
+
 
 @app.route('/contact', methods=['GET', 'POST'])
 def contact():
@@ -110,9 +176,10 @@ def contact():
         name = request.form['name']
         email = request.form['email']
         message = request.form['message']
-        print(f"Contact: {name} ({email}): {message}")
+        print(f'Contact: {name} ({email}): {message}')
         flash('Message sent successfully!')
     return render_template('contact.html')
+
 
 @app.route('/logout')
 def logout():
@@ -120,202 +187,89 @@ def logout():
     flash('Logged out successfully')
     return redirect(url_for('home'))
 
+
 @app.route('/predict', methods=['POST'])
 def predict():
-    data = request.get_json()
-    disease = data.get('disease')
-    user_id = get_user_id()
+    if 'user_id' not in session:
+        return jsonify({'error': 'Unauthorized'}), 401
 
-    # Compute prediction
-    if disease == 'diabetes':
-        columns = ['Pregnancies', 'Glucose', 'BloodPressure', 'SkinThickness', 'Insulin', 'BMI', 'DiabetesPedigreeFunction', 'Age']
-        features = pd.DataFrame([[data['pregnancies'], data['glucose'], data['blood_pressure'], data['skin_thickness'], data['insulin'], data['bmi'], data['diabetes_pedigree'], data['age']]], columns=columns)
-        if 'diabetes' in models:
-            try:
-                features_poly = polys['diabetes'].transform(features)
-                features_selected = selectors['diabetes'].transform(features_poly)
-                features_scaled = scalers['diabetes'].transform(features_selected)
-            except:
-                features_scaled = scalers['diabetes'].transform(features)
-            prediction = models['diabetes'].predict(features_scaled)[0]
-            probability = models['diabetes'].predict_proba(features_scaled)[0][1]
-            message = 'High risk of Diabetes' if prediction == 1 else 'Low risk of Diabetes'
-            features_dict = data
-        else:
-            return jsonify({'error': 'Diabetes model not available'}), 500
-    elif disease == 'heart_disease':
-        columns = ['age', 'sex', 'cp', 'trestbps', 'chol', 'fbs', 'restecg', 'thalach', 'exang', 'oldpeak', 'slope', 'ca', 'thal']
-        features = pd.DataFrame([[data['age'], data['sex'], data['cp'], data['trestbps'], data['chol'], data['fbs'], data['restecg'], data['thalach'], data['exang'], data['oldpeak'], data['slope'], data['ca'], data['thal']]], columns=columns)
-        if 'heart_disease' in models:
-            features_scaled = scalers['heart_disease'].transform(features)
-            prediction = models['heart_disease'].predict(features_scaled)[0]
-            probability = models['heart_disease'].predict_proba(features_scaled)[0][1]
-            message = 'High risk of Heart Disease' if prediction == 1 else 'Low risk of Heart Disease'
-            features_dict = data
-        else:
-            return jsonify({'error': 'Heart model not available'}), 500
-    elif disease == 'parkinsons':
-        columns = ['MDVP:Fo(Hz)', 'MDVP:Fhi(Hz)', 'MDVP:Flo(Hz)', 'MDVP:Jitter(%)', 'MDVP:Jitter(Abs)', 'MDVP:RAP', 'MDVP:PPQ', 'Jitter:DDP', 'MDVP:Shimmer', 'MDVP:Shimmer(dB)', 'Shimmer:APQ3', 'Shimmer:APQ5', 'MDVP:APQ', 'Shimmer:DDA', 'NHR', 'HNR', 'RPDE', 'DFA', 'spread1', 'spread2', 'D2', 'PPE']
-        features = pd.DataFrame([[data['mdvp_fo'], data['mdvp_fhi'], data['mdvp_flo'], data['mdvp_jitter_percent'], data['mdvp_jitter_abs'], data['mdvp_rap'], data['mdvp_ppq'], data['jitter_ddp'], data['mdvp_shimmer'], data['mdvp_shimmer_db'], data['shimmer_apq3'], data['shimmer_apq5'], data['mdvp_apq'], data['shimmer_dda'], data['nhr'], data['hnr'], data['rpde'], data['dfa'], data['spread1'], data['spread2'], data['d2'], data['ppe']]], columns=columns)
-        if 'parkinsons' in models:
-            features_scaled = scalers['parkinsons'].transform(features)
-            prediction = models['parkinsons'].predict(features_scaled)[0]
-            probability = models['parkinsons'].predict_proba(features_scaled)[0][1]
-            message = "High risk of Parkinson's Disease" if prediction == 1 else "Low risk of Parkinson's Disease"
-            features_dict = data
-        else:
-            return jsonify({'error': "Parkinson's model not available"}), 500
-    else:
+    data = request.get_json(silent=True) or {}
+    disease = data.get('disease')
+    if disease not in ('diabetes', 'heart_disease', 'parkinsons'):
         return jsonify({'error': 'Invalid disease type'}), 400
 
-    result = {'prediction': int(prediction), 'probability': float(probability), 'message': message}
+    result = predict_disease(data, disease)
+    prediction = result['prediction']
+    probability = result['probability']
+    message = prediction_message(disease, prediction)
 
-    # Save to DB
-    if user_id:
-        pred = Prediction(
-            user_id=user_id,
-            disease=disease,
-            features=features_dict,
-            prediction=prediction,
-            probability=probability
-        )
-        db.session.add(pred)
-        db.session.commit()
+    save_prediction(get_user_id(), disease, data, prediction, probability)
+    return jsonify({'prediction': prediction, 'probability': probability, 'message': message})
 
-    return jsonify(result)
 
 @app.route('/diabetes', methods=['GET', 'POST'])
 def diabetes():
+    redirect_response = login_required_for_predictions()
+    if redirect_response:
+        return redirect_response
+
     diagnosis = None
     risk_class = 'low-risk'
     user_id = get_user_id()
     if request.method == 'POST':
         try:
-            form_data = {k: float(v) for k, v in request.form.items()}
-            
+            form_data = request.form.to_dict()
             result = predict_disease(form_data, 'diabetes')
             prediction = result['prediction']
             probability = result['probability']
-            if prediction == 1:
-                diagnosis = "⚠️ Patient HAS DIABETES (High Risk)"
-            else:
-                diagnosis = "✓ Patient does NOT have Diabetes (Low Risk)"
+            diagnosis = prediction_message('diabetes', prediction)
             risk_class = 'high-risk' if prediction == 1 else 'low-risk'
-
-            # Save prediction
-            if user_id:
-                pred = Prediction(
-                    user_id=user_id,
-                    disease='diabetes',
-                    features=form_data,
-                    prediction=prediction,
-                    probability=probability
-                )
-                db.session.add(pred)
-                db.session.commit()
+            save_prediction(user_id, 'diabetes', {k: float(v) for k, v in request.form.items()}, prediction, probability)
         except Exception as e:
-            diagnosis = f"Error: {str(e)}"
+            diagnosis = f'Error: {str(e)}'
             risk_class = 'low-risk'
     return render_template('diabetes.html', diagnosis=diagnosis, risk_class=risk_class)
 
+
 @app.route('/heart', methods=['GET', 'POST'])
 def heart():
+    redirect_response = login_required_for_predictions()
+    if redirect_response:
+        return redirect_response
+
     diagnosis = None
     risk_class = 'low-risk'
     if request.method == 'POST':
         try:
-            age = float(request.form['age'])
-            sex = float(request.form['sex'])
-            cp = float(request.form['cp'])
-            trestbps = float(request.form['trestbps'])
-            chol = float(request.form['chol'])
-            fbs = float(request.form['fbs'])
-            restecg = float(request.form['restecg'])
-            thalach = float(request.form['thalach'])
-            exang = float(request.form['exang'])
-            oldpeak = float(request.form['oldpeak'])
-            slope = float(request.form['slope'])
-            ca = float(request.form['ca'])
-            thal = float(request.form['thal'])
-
-            columns = ['age', 'sex', 'cp', 'trestbps', 'chol', 'fbs', 'restecg', 'thalach', 'exang', 'oldpeak', 'slope', 'ca', 'thal']
-            features = pd.DataFrame([[age, sex, cp, trestbps, chol, fbs, restecg, thalach, exang, oldpeak, slope, ca, thal]], columns=columns)
-            if diagnosis is None:
-                diagnosis = "✓ Patient has LOW RISK of Heart Disease"
-                risk_class = 'low-risk'
-            elif 'high' in diagnosis.lower():
-                diagnosis = "⚠️ Patient has HIGH RISK of Heart Disease"
-                risk_class = 'high-risk'
-            else:
-                diagnosis = "✓ Patient has LOW RISK of Heart Disease"
-                risk_class = 'low-risk'
-
-            if 'heart_disease' in models:
-                features_poly = polys['heart_disease'].transform(features)
-                features_selected = selectors['heart_disease'].transform(features_poly)
-                features_scaled = scalers['heart_disease'].transform(features_selected)
-                prediction = models['heart_disease'].predict(features_scaled)[0]
-                probability = models['heart_disease'].predict_proba(features_scaled)[0][1]
-                if prediction == 1:
-                    diagnosis = "⚠️ Patient HAS Heart Disease (High Risk)"
-                else:
-                    diagnosis = "✓ Patient does NOT have Heart Disease (Low Risk)"
-                risk_class = 'high-risk' if prediction == 1 else 'low-risk'
-            else:
-                diagnosis = "Model temporarily unavailable. Please try again later."
+            form_data = request.form.to_dict()
+            result = predict_disease(form_data, 'heart_disease')
+            prediction = result['prediction']
+            diagnosis = prediction_message('heart_disease', prediction)
+            risk_class = 'high-risk' if prediction == 1 else 'low-risk'
         except Exception as e:
-            diagnosis = f"Error: {str(e)}"
+            diagnosis = f'Error: {str(e)}'
     return render_template('heart.html', diagnosis=diagnosis, risk_class=risk_class)
+
 
 @app.route('/parkinsons', methods=['GET', 'POST'])
 def parkinsons():
+    redirect_response = login_required_for_predictions()
+    if redirect_response:
+        return redirect_response
+
     diagnosis = None
     risk_class = 'low-risk'
     if request.method == 'POST':
         try:
-            mdvp_fo = float(request.form['fo'])
-            mdvp_fhi = float(request.form['fhi'])
-            mdvp_flo = float(request.form['flo'])
-            mdvp_jitter_percent = float(request.form['Jitter_percent'])
-            mdvp_jitter_abs = float(request.form['Jitter_Abs'])
-            mdvp_rap = float(request.form['RAP'])
-            mdvp_ppq = float(request.form['PPQ'])
-            jitter_ddp = float(request.form['DDP'])
-            mdvp_shimmer = float(request.form['Shimmer'])
-            mdvp_shimmer_db = float(request.form['Shimmer_dB'])
-            shimmer_apq3 = float(request.form['APQ3'])
-            shimmer_apq5 = float(request.form['APQ5'])
-            mdvp_apq = float(request.form['APQ'])
-            shimmer_dda = float(request.form['DDA'])
-            nhr = float(request.form['NHR'])
-            hnr = float(request.form['HNR'])
-            rpde = float(request.form['RPDE'])
-            dfa = float(request.form['DFA'])
-            spread1 = float(request.form['spread1'])
-            spread2 = float(request.form['spread2'])
-            d2 = float(request.form['D2'])
-            ppe = float(request.form['PPE'])
-
-            columns = ['MDVP:Fo(Hz)', 'MDVP:Fhi(Hz)', 'MDVP:Flo(Hz)', 'MDVP:Jitter(%)', 'MDVP:Jitter(Abs)', 'MDVP:RAP', 'MDVP:PPQ', 'Jitter:DDP', 'MDVP:Shimmer', 'MDVP:Shimmer(dB)', 'Shimmer:APQ3', 'Shimmer:APQ5', 'MDVP:APQ', 'Shimmer:DDA', 'NHR', 'HNR', 'RPDE', 'DFA', 'spread1', 'spread2', 'D2', 'PPE']
-            features = pd.DataFrame([[mdvp_fo, mdvp_fhi, mdvp_flo, mdvp_jitter_percent, mdvp_jitter_abs, mdvp_rap, mdvp_ppq, jitter_ddp, mdvp_shimmer, mdvp_shimmer_db, shimmer_apq3, shimmer_apq5, mdvp_apq, shimmer_dda, nhr, hnr, rpde, dfa, spread1, spread2, d2, ppe]], columns=columns)
-
-            if 'parkinsons' in models:
-                features_poly = polys['parkinsons'].transform(features)
-                features_selected = selectors['parkinsons'].transform(features_poly)
-                features_scaled = scalers['parkinsons'].transform(features_selected)
-                prediction = models['parkinsons'].predict(features_scaled)[0]
-                probability = models['parkinsons'].predict_proba(features_scaled)[0][1]
-                if prediction == 1:
-                    diagnosis = "⚠️ Patient HAS Parkinson&#39;s Disease (High Risk)"
-                else:
-                    diagnosis = "✓ Patient does NOT have Parkinson&#39;s Disease (Low Risk)"
-                risk_class = 'high-risk' if prediction == 1 else 'low-risk'
-            else:
-                diagnosis = "Model temporarily unavailable. Please try again later."
+            form_data = request.form.to_dict()
+            result = predict_disease(form_data, 'parkinsons')
+            prediction = result['prediction']
+            diagnosis = prediction_message('parkinsons', prediction)
+            risk_class = 'high-risk' if prediction == 1 else 'low-risk'
         except Exception as e:
-            diagnosis = f"Error: {str(e)}"
+            diagnosis = f'Error: {str(e)}'
     return render_template('parkinsons.html', diagnosis=diagnosis, risk_class=risk_class)
+
 
 if __name__ == '__main__':
     app.run(debug=True, port=5001)
-
