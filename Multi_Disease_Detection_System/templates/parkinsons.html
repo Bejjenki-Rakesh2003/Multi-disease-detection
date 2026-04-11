@@ -4,78 +4,127 @@
 <div class="prediction-container">
     <div class="prediction-card">
         <h1><i class="fas fa-brain"></i> Parkinson's Disease Prediction</h1>
-        <p>Enter voice analysis features (89.74% accuracy)</p>
+        <p>Enter voice analysis features</p>
 <form method="post">
-    <label for="fo">MDVP:Fo(Hz)</label>
-    <input type="number" step="any" name="fo" id="fo" required>
-
-    <label for="fhi">MDVP:Fhi(Hz)</label>
-    <input type="number" step="any" name="fhi" id="fhi" required>
-
-    <label for="flo">MDVP:Flo(Hz)</label>
-    <input type="number" step="any" name="flo" id="flo" required>
-
-    <label for="Jitter_percent">MDVP:Jitter(%)</label>
-    <input type="number" step="any" name="Jitter_percent" id="Jitter_percent" required>
-
-    <label for="Jitter_Abs">MDVP:Jitter(Abs)</label>
-    <input type="number" step="any" name="Jitter_Abs" id="Jitter_Abs" required>
-
-    <label for="RAP">MDVP:RAP</label>
-    <input type="number" step="any" name="RAP" id="RAP" required>
-
-    <label for="PPQ">MDVP:PPQ</label>
-    <input type="number" step="any" name="PPQ" id="PPQ" required>
-
-    <label for="DDP">Jitter:DDP</label>
-    <input type="number" step="any" name="DDP" id="DDP" required>
-
-    <label for="Shimmer">MDVP:Shimmer</label>
-    <input type="number" step="any" name="Shimmer" id="Shimmer" required>
-
-    <label for="Shimmer_dB">MDVP:Shimmer(dB)</label>
-    <input type="number" step="any" name="Shimmer_dB" id="Shimmer_dB" required>
-
-    <label for="APQ3">Shimmer:APQ3</label>
-    <input type="number" step="any" name="APQ3" id="APQ3" required>
-
-    <label for="APQ5">Shimmer:APQ5</label>
-    <input type="number" step="any" name="APQ5" id="APQ5" required>
-
-    <label for="APQ">MDVP:APQ</label>
-    <input type="number" step="any" name="APQ" id="APQ" required>
-
-    <label for="DDA">Shimmer:DDA</label>
-    <input type="number" step="any" name="DDA" id="DDA" required>
-
-    <label for="NHR">NHR</label>
-    <input type="number" step="any" name="NHR" id="NHR" required>
-
-    <label for="HNR">HNR</label>
-    <input type="number" step="any" name="HNR" id="HNR" required>
-
-    <label for="RPDE">RPDE</label>
-    <input type="number" step="any" name="RPDE" id="RPDE" required>
-
-    <label for="DFA">DFA</label>
-    <input type="number" step="any" name="DFA" id="DFA" required>
-
-    <label for="spread1">spread1</label>
-    <input type="number" step="any" name="spread1" id="spread1" required>
-
-    <label for="spread2">spread2</label>
-    <input type="number" step="any" name="spread2" id="spread2" required>
-
-    <label for="D2">D2</label>
-    <input type="number" step="any" name="D2" id="D2" required>
-
-    <label for="PPE">PPE</label>
-    <input type="number" step="any" name="PPE" id="PPE" required>
-
-    <button type="submit">Parkinson's Test Result</button>
+    <h3 style="grid-column: 1 / -1; text-align: center; color: #6f42c1; margin-bottom: 20px;">Voice Analysis Features (MDVP &amp; Nonlinear Measures)</h3>
+    
+    <div class="form-grid">
+        <div>
+            <label for="fo">MDVP:Fo(Hz) - Average Frequency</label>
+            <input type="number" step="any" name="fo" id="fo" required>
+        </div>
+        
+        <div>
+            <label for="fhi">MDVP:Fhi(Hz) - Max Frequency</label>
+            <input type="number" step="any" name="fhi" id="fhi" required>
+        </div>
+        
+        <div>
+            <label for="flo">MDVP:Flo(Hz) - Min Frequency</label>
+            <input type="number" step="any" name="flo" id="flo" required>
+        </div>
+        
+        <div>
+            <label for="Jitter_percent">MDVP:Jitter(%) - Period Variability</label>
+            <input type="number" step="any" name="Jitter_percent" id="Jitter_percent" required>
+        </div>
+        
+        <div>
+            <label for="Jitter_Abs">MDVP:Jitter(Abs) - Absolute Jitter</label>
+            <input type="number" step="any" name="Jitter_Abs" id="Jitter_Abs" required>
+        </div>
+        
+        <div>
+            <label for="RAP">MDVP:RAP - Relative Avg Period</label>
+            <input type="number" step="any" name="RAP" id="RAP" required>
+        </div>
+        
+        <div>
+            <label for="PPQ">MDVP:PPQ - Period Perturbation Quotient</label>
+            <input type="number" step="any" name="PPQ" id="PPQ" required>
+        </div>
+        
+        <div>
+            <label for="DDP">Jitter:DDP - Local Abs Jitter</label>
+            <input type="number" step="any" name="DDP" id="DDP" required>
+        </div>
+        
+        <div>
+            <label for="Shimmer">MDVP:Shimmer - Amplitude Variability</label>
+            <input type="number" step="any" name="Shimmer" id="Shimmer" required>
+        </div>
+        
+        <div>
+            <label for="Shimmer_dB">MDVP:Shimmer(dB)</label>
+            <input type="number" step="any" name="Shimmer_dB" id="Shimmer_dB" required>
+        </div>
+        
+        <div>
+            <label for="APQ3">Shimmer:APQ3</label>
+            <input type="number" step="any" name="APQ3" id="APQ3" required>
+        </div>
+        
+        <div>
+            <label for="APQ5">Shimmer:APQ5</label>
+            <input type="number" step="any" name="APQ5" id="APQ5" required>
+        </div>
+        
+        <div>
+            <label for="APQ">MDVP:APQ</label>
+            <input type="number" step="any" name="APQ" id="APQ" required>
+        </div>
+        
+        <div>
+            <label for="DDA">Shimmer:DDA</label>
+            <input type="number" step="any" name="DDA" id="DDA" required>
+        </div>
+        
+        <div>
+            <label for="NHR">NHR - Noise to Harmonics Ratio</label>
+            <input type="number" step="any" name="NHR" id="NHR" required>
+        </div>
+        
+        <div>
+            <label for="HNR">HNR - Harmonics to Noise Ratio</label>
+            <input type="number" step="any" name="HNR" id="HNR" required>
+        </div>
+        
+        <div>
+            <label for="RPDE">RPDE - Recurrence Period Density Entropy</label>
+            <input type="number" step="any" name="RPDE" id="RPDE" required>
+        </div>
+        
+        <div>
+            <label for="DFA">DFA - Detrended Fluctuation Analysis</label>
+            <input type="number" step="any" name="DFA" id="DFA" required>
+        </div>
+        
+        <div>
+            <label for="spread1">PPE - Nonlinear Dynamics</label>
+            <input type="number" step="any" name="spread1" id="spread1" required>
+        </div>
+        
+        <div class="full-width">
+            <label for="spread2">spread2</label>
+            <input type="number" step="any" name="spread2" id="spread2" required>
+        </div>
+        
+        <div class="full-width">
+            <label for="D2">D2 - Signal Period Entropy</label>
+            <input type="number" step="any" name="D2" id="D2" required>
+        </div>
+        
+        <div class="full-width">
+            <label for="PPE">PPE - Pitch Period Entropy</label>
+            <input type="number" step="any" name="PPE" id="PPE" required>
+        </div>
+    </div>
+    
+    <button type="submit" style="background: linear-gradient(135deg, #6f42c1, #5a2d91);">Analyze Parkinson&#39;s Risk</button>
 </form>
 
 {% if diagnosis %}
-<div class="result">{{ diagnosis }}</div>
+{% set risk_class = 'high-risk' if 'high risk' in diagnosis.lower() else 'low-risk' %}
+<div class="result {{ risk_class }}">{{ diagnosis }}</div>
 {% endif %}
 {% endblock %}

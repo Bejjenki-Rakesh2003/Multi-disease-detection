@@ -1,7 +1,5 @@
 from flask_sqlalchemy import SQLAlchemy
 from datetime import datetime
-from sqlalchemy.dialects.postgresql import JSONB  # Fallback to JSON for SQLite
-
 db = SQLAlchemy()
 
 class User(db.Model):
@@ -16,7 +14,7 @@ class Prediction(db.Model):
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey('user.id'), nullable=False)
     disease = db.Column(db.String(50), nullable=False)
-    features = db.Column(JSONB)  # Input features JSON
+    features = db.Column(db.JSON)  # Input features JSON (SQLite compatible)
     prediction = db.Column(db.Integer, nullable=False)
     probability = db.Column(db.Float, nullable=False)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)

@@ -6,6 +6,7 @@ import os
 import bcrypt
 import json
 from models import db, User, Prediction
+from utils.model_utils import load_disease_pipeline, preprocess_features, predict_disease
 
 app = Flask(__name__)
 app.secret_key = 'multi_disease_predictor_secret_key_2024_super'
@@ -17,47 +18,7 @@ db.init_app(app)
 with app.app_context():
     db.create_all()
 
-# Load models and scalers (global)
-def load_models():
-    models = {}
-    scalers = {}
-    polys = {}
-    selectors = {}
-    pcas = {}
-    try:
-        models['diabetes'] = joblib.load('Models/diabetes_model.pkl')
-        scalers['diabetes'] = joblib.load('Models/diabetes_scaler.pkl')
-        polys['diabetes'] = joblib.load('Models/diabetes_poly.pkl')
-        selectors['diabetes'] = joblib.load('Models/diabetes_selector.pkl')
-    except Exception as e:
-        print(f"Error loading diabetes model: {e}")
-
-    try:
-        models['heart_disease'] = joblib.load('Models/heart_disease_model.pkl')
-        scalers['heart_disease'] = joblib.load('Models/heart_disease_scaler.pkl')
-        polys['heart_disease'] = joblib.load('Models/heart_disease_poly.pkl')
-        selectors['heart_disease'] = joblib.load('Models/heart_disease_selector.pkl')
-        try:
-            pcas['heart_disease'] = joblib.load('Models/heart_disease_pca.pkl')
-        except:
-            pcas['heart_disease'] = None
-    except Exception as e:
-        print(f"Error loading heart disease model: {e}")
-
-    try:
-        models['parkinsons'] = joblib.load('Models/parkinsons_model.pkl')
-        scalers['parkinsons'] = joblib.load('Models/parkinsons_scaler.pkl')
-        try:
-            polys['parkinsons'] = joblib.load('Models/parkinsons_poly.pkl')
-            selectors['parkinsons'] = joblib.load('Models/parkinsons_selector.pkl')
-        except:
-            pass
-    except Exception as e:
-        print(f"Error loading parkinsons model: {e}")
-
-    return models, scalers, polys, selectors, pcas
-
-models, scalers, polys, selectors, pcas = load_models()
+# Models loaded via utils/model_utils.py on-demand
 
 def get_user_id():
     return session.get('user_id')
@@ -226,45 +187,41 @@ def predict():
 @app.route('/diabetes', methods=['GET', 'POST'])
 def diabetes():
     diagnosis = None
+    risk_class = 'low-risk'
     user_id = get_user_id()
     if request.method == 'POST':
         try:
             form_data = {k: float(v) for k, v in request.form.items()}
-            columns = ['Pregnancies', 'Glucose', 'BloodPressure', 'SkinThickness', 'Insulin', 'BMI', 'DiabetesPedigreeFunction', 'Age']
-            features = pd.DataFrame([form_data[col] for col in columns], columns=columns).T
-
-            if 'diabetes' in models:
-                try:
-                    features_poly = polys['diabetes'].transform(features)
-                    features_selected = selectors['diabetes'].transform(features_poly)
-                    features_scaled = scalers['diabetes'].transform(features_selected)
-                except:
-                    features_scaled = scalers['diabetes'].transform(features)
-                prediction = models['diabetes'].predict(features_scaled)[0]
-                probability = models['diabetes'].predict_proba(features_scaled)[0][1]
-                message = 'High risk of Diabetes' if prediction == 1 else 'Low risk of Diabetes'
-                diagnosis = f"{message} (Probability: {probability:.2%})"
-
-                # Save prediction
-                if user_id:
-                    pred = Prediction(
-                        user_id=user_id,
-                        disease='diabetes',
-                        features=form_data,
-                        prediction=prediction,
-                        probability=probability
-                    )
-                    db.session.add(pred)
-                    db.session.commit()
+            
+            result = predict_disease(form_data, 'diabetes')
+            prediction = result['prediction']
+            probability = result['probability']
+            if prediction == 1:
+                diagnosis = "⚠️ Patient HAS DIABETES (High Risk)"
             else:
-                diagnosis = "Model temporarily unavailable."
+                diagnosis = "✓ Patient does NOT have Diabetes (Low Risk)"
+            risk_class = 'high-risk' if prediction == 1 else 'low-risk'
+
+            # Save prediction
+            if user_id:
+                pred = Prediction(
+                    user_id=user_id,
+                    disease='diabetes',
+                    features=form_data,
+                    prediction=prediction,
+                    probability=probability
+                )
+                db.session.add(pred)
+                db.session.commit()
         except Exception as e:
             diagnosis = f"Error: {str(e)}"
-    return render_template('diabetes.html', diagnosis=diagnosis)
+            risk_class = 'low-risk'
+    return render_template('diabetes.html', diagnosis=diagnosis, risk_class=risk_class)
 
 @app.route('/heart', methods=['GET', 'POST'])
 def heart():
     diagnosis = None
+    risk_class = 'low-risk'
     if request.method == 'POST':
         try:
             age = float(request.form['age'])
@@ -283,22 +240,37 @@ def heart():
 
             columns = ['age', 'sex', 'cp', 'trestbps', 'chol', 'fbs', 'restecg', 'thalach', 'exang', 'oldpeak', 'slope', 'ca', 'thal']
             features = pd.DataFrame([[age, sex, cp, trestbps, chol, fbs, restecg, thalach, exang, oldpeak, slope, ca, thal]], columns=columns)
+            if diagnosis is None:
+                diagnosis = "✓ Patient has LOW RISK of Heart Disease"
+                risk_class = 'low-risk'
+            elif 'high' in diagnosis.lower():
+                diagnosis = "⚠️ Patient has HIGH RISK of Heart Disease"
+                risk_class = 'high-risk'
+            else:
+                diagnosis = "✓ Patient has LOW RISK of Heart Disease"
+                risk_class = 'low-risk'
 
             if 'heart_disease' in models:
-                features_scaled = scalers['heart_disease'].transform(features)
+                features_poly = polys['heart_disease'].transform(features)
+                features_selected = selectors['heart_disease'].transform(features_poly)
+                features_scaled = scalers['heart_disease'].transform(features_selected)
                 prediction = models['heart_disease'].predict(features_scaled)[0]
                 probability = models['heart_disease'].predict_proba(features_scaled)[0][1]
-                message = 'High risk of Heart Disease' if prediction == 1 else 'Low risk of Heart Disease'
-                diagnosis = f"{message} (Probability: {probability:.2%})"
+                if prediction == 1:
+                    diagnosis = "⚠️ Patient HAS Heart Disease (High Risk)"
+                else:
+                    diagnosis = "✓ Patient does NOT have Heart Disease (Low Risk)"
+                risk_class = 'high-risk' if prediction == 1 else 'low-risk'
             else:
                 diagnosis = "Model temporarily unavailable. Please try again later."
         except Exception as e:
             diagnosis = f"Error: {str(e)}"
-    return render_template('heart.html', diagnosis=diagnosis)
+    return render_template('heart.html', diagnosis=diagnosis, risk_class=risk_class)
 
 @app.route('/parkinsons', methods=['GET', 'POST'])
 def parkinsons():
     diagnosis = None
+    risk_class = 'low-risk'
     if request.method == 'POST':
         try:
             mdvp_fo = float(request.form['fo'])
@@ -328,16 +300,21 @@ def parkinsons():
             features = pd.DataFrame([[mdvp_fo, mdvp_fhi, mdvp_flo, mdvp_jitter_percent, mdvp_jitter_abs, mdvp_rap, mdvp_ppq, jitter_ddp, mdvp_shimmer, mdvp_shimmer_db, shimmer_apq3, shimmer_apq5, mdvp_apq, shimmer_dda, nhr, hnr, rpde, dfa, spread1, spread2, d2, ppe]], columns=columns)
 
             if 'parkinsons' in models:
-                features_scaled = scalers['parkinsons'].transform(features)
+                features_poly = polys['parkinsons'].transform(features)
+                features_selected = selectors['parkinsons'].transform(features_poly)
+                features_scaled = scalers['parkinsons'].transform(features_selected)
                 prediction = models['parkinsons'].predict(features_scaled)[0]
                 probability = models['parkinsons'].predict_proba(features_scaled)[0][1]
-                message = "High risk of Parkinson's Disease" if prediction == 1 else "Low risk of Parkinson's Disease"
-                diagnosis = f"{message} (Probability: {probability:.2%})"
+                if prediction == 1:
+                    diagnosis = "⚠️ Patient HAS Parkinson&#39;s Disease (High Risk)"
+                else:
+                    diagnosis = "✓ Patient does NOT have Parkinson&#39;s Disease (Low Risk)"
+                risk_class = 'high-risk' if prediction == 1 else 'low-risk'
             else:
                 diagnosis = "Model temporarily unavailable. Please try again later."
         except Exception as e:
             diagnosis = f"Error: {str(e)}"
-    return render_template('parkinsons.html', diagnosis=diagnosis)
+    return render_template('parkinsons.html', diagnosis=diagnosis, risk_class=risk_class)
 
 if __name__ == '__main__':
     app.run(debug=True, port=5001)

@@ -22,7 +22,7 @@ from sklearn.decomposition import PCA
 import warnings
 warnings.filterwarnings('ignore')
 
-print("🚀 Super Diabetes Model Trainer - Targeting 99%+ TRAIN ACC")
+print("Diabetes Model Trainer ")
 
 # Load data
 data_path = os.path.join(os.path.dirname(__file__), '..', 'Dataset', 'diabetes.csv')

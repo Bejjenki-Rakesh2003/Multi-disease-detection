@@ -4,36 +4,57 @@
 <div class="prediction-container">
     <div class="prediction-card">
         <h1><i class="fas fa-pills"></i> Diabetes Prediction</h1>
-        <p>Enter your details for accurate prediction (80.52% accuracy)</p>
+        <p>Enter your details for accurate prediction</p>
 <form method="post">
-    <label for="Pregnancies">Number of Pregnancies</label>
-    <input type="number" step="any" name="Pregnancies" id="Pregnancies" required>
-
-    <label for="Glucose">Glucose Level</label>
-    <input type="number" step="any" name="Glucose" id="Glucose" required>
-
-    <label for="BloodPressure">Blood Pressure value</label>
-    <input type="number" step="any" name="BloodPressure" id="BloodPressure" required>
-
-    <label for="SkinThickness">Skin Thickness value</label>
-    <input type="number" step="any" name="SkinThickness" id="SkinThickness" required>
-
-    <label for="Insulin">Insulin Level</label>
-    <input type="number" step="any" name="Insulin" id="Insulin" required>
-
-    <label for="BMI">BMI value</label>
-    <input type="number" step="any" name="BMI" id="BMI" required>
-
-    <label for="DiabetesPedigreeFunction">Diabetes Pedigree Function value</label>
-    <input type="number" step="any" name="DiabetesPedigreeFunction" id="DiabetesPedigreeFunction" required>
-
-    <label for="Age">Age of the Person</label>
-    <input type="number" step="any" name="Age" id="Age" required>
-
-    <button type="submit">Diabetes Test Result</button>
+    <h3 style="grid-column: 1 / -1; text-align: center; color: #667eea; margin-bottom: 20px;">Patient Demographics &amp; Health Metrics</h3>
+    
+    <div class="form-grid">
+        <div>
+            <label for="Pregnancies">Number of Pregnancies</label>
+            <input type="number" step="any" name="Pregnancies" id="Pregnancies" required>
+        </div>
+        
+        <div>
+            <label for="Glucose">Glucose Level</label>
+            <input type="number" step="any" name="Glucose" id="Glucose" required>
+        </div>
+        
+        <div>
+            <label for="BloodPressure">Blood Pressure (mm Hg)</label>
+            <input type="number" step="any" name="BloodPressure" id="BloodPressure" required>
+        </div>
+        
+        <div>
+            <label for="SkinThickness">Skin Thickness (mm)</label>
+            <input type="number" step="any" name="SkinThickness" id="SkinThickness" required>
+        </div>
+        
+        <div>
+            <label for="Insulin">Insulin (mu U/ml)</label>
+            <input type="number" step="any" name="Insulin" id="Insulin" required>
+        </div>
+        
+        <div>
+            <label for="BMI">BMI (weight in kg/(height in m)^2)</label>
+            <input type="number" step="any" name="BMI" id="BMI" required>
+        </div>
+        
+        <div class="full-width">
+            <label for="DiabetesPedigreeFunction">Diabetes Pedigree Function</label>
+            <input type="number" step="any" name="DiabetesPedigreeFunction" id="DiabetesPedigreeFunction" required>
+        </div>
+        
+        <div>
+            <label for="Age">Age (years)</label>
+            <input type="number" step="any" name="Age" id="Age" required>
+        </div>
+    </div>
+    
+    <button type="submit">Get Diabetes Risk Assessment</button>
 </form>
 
 {% if diagnosis %}
-<div class="result">{{ diagnosis }}</div>
+{% set risk_class = 'high-risk' if 'high risk' in diagnosis.lower() else 'low-risk' %}
+<div class="result {{ risk_class }}">{{ diagnosis }}</div>
 {% endif %}
 {% endblock %}
